@@ -1,0 +1,7 @@
+{
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "editor.formatOnSave": true,
+  "tailwindCSS.experimental.classRegex": [["className=\"([^\"]*)\"", "([a-zA-Z0-9\\-:\\[\\]\\/\\.%()]+)"]],
+  "files.associations": { "*.css": "tailwindcss" }
+}

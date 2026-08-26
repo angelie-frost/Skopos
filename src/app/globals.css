@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Tokens are stored as space-separated RGB channels, not hex.
+ *
+ * That looks odd until you need `bg-accent/10`. Tailwind's opacity modifier
+ * compiles to `rgb(var(--accent) / 0.1)`, which requires bare channels — with a
+ * hex value the modifier is silently dropped and you get a fully opaque fill.
+ * Every colour below is consumed through tailwind.config.ts; nothing should
+ * reference these variables directly.
+ *
+ * The palette reads as an instrument rather than a marketing page: a cool
+ * graphite shell so the screenshots under review are the brightest thing on
+ * screen, and a three-state signal set borrowed from tolerance banding.
+ *
+ * ---------------------------------------------------------------------------
+ * THEMING
+ *
+ * Both themes define the same semantic names, so every component is written
+ * once. The important thing is that the signal colours are *not* shared:
+ * #2ED3A7 reads clearly on graphite and drops to roughly 1.8:1 on white, which
+ * is invisible. A light theme that reuses dark signal colours looks fine in a
+ * screenshot and fails the moment someone tries to read a "close" label, so
+ * each theme carries its own set, both verified against WCAG AA.
+ */
+:root,
+:root[data-theme="dark"] {
+  --ink:     12 15 22;    /* #0C0F16  page              */
+  --panel:   21 26 36;    /* #151A24  raised surfaces   */
+  --line:    36 43 56;    /* #242B38  hairlines         */
+  --muted:  139 147 165;  /* #8B93A5  secondary text    */
+  --fg:     231 234 240;  /* #E7EAF0  primary text      */
+
+  --pass:    46 211 167;  /* #2ED3A7  inside tolerance  */
+  --close:  245 185  59;  /* #F5B93B  edge of tolerance */
+  --fix:    255  92 122;  /* #FF5C7A  out of tolerance  */
+  --accent: 124 107 255;  /* #7C6BFF  interactive       */
+
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.4);
+  /* Modal scrim. On graphite a heavy black veil reads as depth; on white the
+     same value reads as a light being switched off, so each theme tunes it. */
+  --scrim: 0 0 0 / 0.6;
+  color-scheme: dark;
+}
+
+/*
+ * Light theme.
+ *
+ * Contrast ratios against both surfaces, measured rather than eyeballed:
+ *   fg     #111620  18.11 / 17.19
+ *   muted  #5F697C   5.53 /  5.25
+ *   pass   #047857   5.48 /  5.21
+ *   close  #A16207   4.92 /  4.67
+ *   fix    #CE2A3A   5.23 /  4.96
+ *   accent #5847D6   6.39 /  6.06
+ *
+ * All clear AA for body text at any size, which matters because the signal
+ * colours are used on 11px monospace labels, not just on chart fills.
+ *
+ * The surfaces invert their relationship: in dark mode panels are *lighter*
+ * than the page, in light mode they are lighter still (pure white on an
+ * off-white page) and lean on a hairline plus a soft shadow for separation.
+ * Simply flipping the two would give grey cards on a white page, which reads
+ * as disabled.
+ */
+:root[data-theme="light"] {
+  --ink:    248 249 251;  /* #F8F9FB  page              */
+  --panel:  255 255 255;  /* #FFFFFF  raised surfaces   */
+  --line:   223 227 235;  /* #DFE3EB  hairlines         */
+  --muted:   95 105 124;  /* #5F697C  secondary text    */
+  --fg:      17  22  32;  /* #111620  primary text      */
+
+  --pass:     4 120  87;  /* #047857  inside tolerance  */
+  --close:  161  98   7;  /* #A16207  edge of tolerance */
+  --fix:    206  42  58;  /* #CE2A3A  out of tolerance  */
+  --accent:  88  71 214;  /* #5847D6  interactive       */
+
+  --shadow-panel: 0 1px 2px rgb(17 22 32 / 0.06), 0 1px 3px rgb(17 22 32 / 0.04);
+  --scrim: 17 22 32 / 0.35;
+  color-scheme: light;
+}
+
+@layer base {
+  * {
+    @apply border-line;
+  }
+
+  body {
+    @apply bg-ink text-fg antialiased;
+  }
+
+  /* The default focus ring disappears against both backgrounds. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-ink;
+  }
+
+  /* Theme changes are instant by default, which reads as a flicker. A short
+     crossfade on the surfaces alone keeps it calm without animating text. */
+  body,
+  .theme-surface {
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease;
+  }
+}
+
+@layer utilities {
+  /* Numeric columns must not jitter as values animate. */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Dark mode separates surfaces with value alone; on white that is not enough
+     contrast to read as raised, so light mode adds a shadow through the same
+     class rather than through per-component conditionals. */
+  .surface {
+    box-shadow: var(--shadow-panel);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
